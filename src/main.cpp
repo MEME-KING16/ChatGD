@@ -442,7 +442,8 @@ public:
             if (fields->m_deathChatTimer >= fields->m_deathSpamDuration) {
                 fields->m_isDeathSpamming = false;
                 fields->m_deathChatTimer = 0;
-            } else if (fields->m_lastAttPercent <= (float)fields->m_lvl->getNormalPercent()) {
+                fields->m_bestPercent = (float)fields->m_lvl->getNormalPercent();
+            } else if ((int)fields->m_lastAttPercent <= (int)fields->m_bestPercent) {
                 fields->m_randomChatTimer += dt;
                 if (fields->m_randomChatTimer >= fields->m_nextChatDelay) {
                     std::vector<std::string> deathMessages;
@@ -501,7 +502,7 @@ public:
                     addChatMessage(deathMessages[rand() % deathMessages.size()]);
                     fields->m_randomChatTimer = 0;
                 }
-            } else if (fields->m_lastAttPercent > (float)fields->m_lvl->getNormalPercent()) {
+            } else if ((int)fields->m_lastAttPercent > (int)fields->m_bestPercent) {
                     fields->m_randomChatTimer += dt;
                     if (fields->m_randomChatTimer >= fields->m_nextChatDelay) {
                         std::vector<std::string> messages = {
@@ -521,7 +522,7 @@ public:
         }
 
         if (fields->m_echoClipPresent && !fields->m_clipMessageFired) {
-            bool newBestPastGo = progress >= fields->goPercent && progress > fields->m_bestPercent - 0.01f && fields->att > 5;
+            bool newBestPastGo = progress >= fields->goPercent && (int)progress > (int)fields->m_bestPercent && fields->att > 5;
             bool superGoNewBest = progress >= fields->superGoPercent;
             if (newBestPastGo || superGoNewBest) {
                 std::vector<std::string> clipMessages = {
@@ -670,12 +671,13 @@ public:
             addChatMessage(axiomRoasts[rand() % axiomRoasts.size()]);
         }
 
-        // lwk fried fix but eh it works lol
         if (fields->att > 16 && !fields->m_isDeathSpamming) {
             fields->m_isDeathSpamming = true;
             float t = progress / 100.0f;
             fields->m_deathSpamDuration = 2.0f + (t * t * 12.0f);
             fields->m_nextChatDelay = 0.5f - (t * 0.49f) / 100 * abs(fields->m_numViewers);
+        } else if (!fields->m_isDeathSpamming) {
+            fields->m_bestPercent = (float)fields->m_lvl->getNormalPercent();
         }
         fields->att += 1;
         fields->m_clipMessageFired = false;
